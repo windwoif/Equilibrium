@@ -1,4 +1,4 @@
-package com.windwoif.equilibrium.content.recipe.chemical;
+package com.windwoif.equilibrium.content.recipe.chemical.chemicals;
 
 import com.windwoif.equilibrium.content.recipe.chemical.structure.group.CentralGroup;
 import com.windwoif.equilibrium.content.recipe.chemical.structure.group.SingleAtomGroup;

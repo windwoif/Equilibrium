@@ -3,7 +3,7 @@ package com.windwoif.equilibrium;
 import com.mojang.logging.LogUtils;
 import com.simibubi.create.foundation.data.CreateRegistrate;
 import com.windwoif.equilibrium.content.reactors.connection.ReactorConnectionManager;
-import com.windwoif.equilibrium.content.recipe.chemical.Chemicals;
+import com.windwoif.equilibrium.content.recipe.chemical.chemicals.Chemicals;
 import com.windwoif.equilibrium.content.recipe.chemical.structure.Structure;
 import com.windwoif.equilibrium.content.recipe.chemical.structure.ionicCompund.SaltThermo;
 import com.windwoif.equilibrium.content.recipe.material.Materials;
@@ -48,6 +48,7 @@ public class Equilibrium
         AllItems.init();
         AllEntityTypes.init();
         AllBlockEntityTypes.init();
+        AllRecipeSerializers.init();
 
         SaltThermo.load();
         Structure.init();

@@ -9,8 +9,6 @@ import java.util.Map;
 public class Atom extends Structure<Atom> {
     public static final String TYPE = "atom";
 
-    private static final String TAG_SYMBOL = "Symbol";
-
     private static final float RADIUS_TO_VOLUME_SCALE = (float) (4.0 / 3.0 * Math.PI * 1e-36 * 6.022e23 * 1000);
 
     private final String symbol;
@@ -27,7 +25,6 @@ public class Atom extends Structure<Atom> {
     public Atom(String symbol, float radius, float molarMass,
                 int enthalpy, float entropy, float molarHeatCapacity,
                 int CPKColorRGB, Packing packing) {
-        // 体积在构造时预测(球体积 / 堆积效率),存入实例
         super(molarMass, symbol, enthalpy, entropy, molarHeatCapacity,
                 sphereVolume(radius) / packing.fraction());
         this.symbol = symbol;
@@ -64,7 +61,7 @@ public class Atom extends Structure<Atom> {
     public CompoundTag serializeNBT() {
         CompoundTag tag = new CompoundTag();
         tag.putString(TAG_TYPE, typeId());
-        tag.putString(TAG_SYMBOL, symbol);
+        tag.putString(TAG_NAME, symbol);
         return tag;
     }
 

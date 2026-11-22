@@ -1,6 +1,7 @@
 package com.windwoif.equilibrium.content.reactors.reactorCore;
 
 import com.windwoif.equilibrium.content.recipe.chemical.Chemical;
+import com.windwoif.equilibrium.content.recipe.chemical.structure.Structure;
 import com.windwoif.equilibrium.content.recipe.reaction.Reaction;
 import com.windwoif.equilibrium.content.recipe.reaction.generator.ReactionBuilder;
 import com.windwoif.equilibrium.dimension.Atmosphere;
@@ -8,7 +9,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -45,22 +45,33 @@ public class Reactor extends Container {
 
     private Map<Reaction, Double> getReactPlan(List<Reaction> stepReactions, float time) {
         return stepReactions.stream()
+                .map(reaction -> Map.entry(reaction, computeDelta(reaction, time)))
+                .filter(e -> {
+                    double v = e.getValue();
+                    return v != 0.0 && Double.isFinite(v);
+                })
                 .collect(Collectors.toMap(
-                        Function.identity(),
-                        reaction -> {
-                            double k_forwardRate = reaction.calculateRateConstant(getTemperature());
-                            double equilibrium = reaction.getEq(getTemperature());
-                            double forwardRate = calculatePartRate(k_forwardRate, reaction.getReactants());
-                            double backwardRate = calculatePartRate(k_forwardRate / equilibrium, reaction.getProducts());
-                            return (forwardRate - backwardRate) * time * switch(reaction.state) {
-                                case LIQUID_NONPOLAR -> getContentVolume(Chemical.State.LIQUID_NONPOLAR);
-                                case LIQUID_POLAR ->  getContentVolume(Chemical.State.LIQUID_POLAR);
-                                case GAS ->  getContentVolume(Chemical.State.GAS);
-                                case SOLID ->  getContentVolume(Chemical.State.SOLID);
-                                case SURFACE -> Area * 1000;
-                            };
-                        }//TODO
+                        Map.Entry::getKey,
+                        Map.Entry::getValue,
+                        (a, b) -> a
                 ));
+    }
+
+    private double computeDelta(Reaction reaction, float time) {
+        double k_forwardRate = reaction.calculateRateConstant(getTemperature());
+        double equilibrium   = reaction.getEq(getTemperature());
+        double forwardRate   = calculatePartRate(k_forwardRate, reaction.getReactants());
+        double backwardRate  = calculatePartRate(k_forwardRate / equilibrium, reaction.getProducts());
+
+        double volumeFactor = switch (reaction.state) {
+            case LIQUID_NONPOLAR -> getContentVolume(Chemical.State.LIQUID_NONPOLAR);
+            case LIQUID_POLAR    -> getContentVolume(Chemical.State.LIQUID_POLAR);
+            case GAS             -> getContentVolume(Chemical.State.GAS);
+            case SOLID           -> getContentVolume(Chemical.State.SOLID);
+            case SURFACE         -> Area * 1000;
+        };
+
+        return (forwardRate - backwardRate) * time * volumeFactor;
     }
 
     private double calculatePartRate(double baseRate, Map<Chemical, Integer> components) {
@@ -151,8 +162,16 @@ public class Reactor extends Container {
         Set<Chemical> current = getContents();
         if (current.equals(lastChemicals)) return;
         lastChemicals = new HashSet<>(current);
+        Stream<Reaction> structureReactions = current.stream()
+                .map(Chemical::structure)
+                .distinct()
+                .map(Structure::getReactions)
+                .filter(Optional::isPresent)
+                .flatMap(reactions -> reactions.get().stream());
         usableReactions = Stream.concat(
-                Reaction.getReactions(current), ReactionBuilder.buildFrom(lastChemicals))
+                        Stream.concat(Reaction.getReactions(current), structureReactions),
+                        ReactionBuilder.buildFrom(lastChemicals))
+                .distinct()
                 .filter(reaction -> {
                     boolean allReactants = current.containsAll(reaction.getReactants().keySet());
                     boolean allProducts = current.containsAll(reaction.getProducts().keySet());

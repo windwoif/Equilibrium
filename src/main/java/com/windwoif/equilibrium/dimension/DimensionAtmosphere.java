@@ -17,6 +17,10 @@ import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
 
+import static com.windwoif.equilibrium.content.recipe.chemical.chemicals.Elements.N2_g;
+import static com.windwoif.equilibrium.content.recipe.chemical.chemicals.Elements.O2_g;
+import static com.windwoif.equilibrium.content.recipe.chemical.chemicals.Oxides.CO2_g;
+
 /**
  What the ****
  */
@@ -39,14 +43,10 @@ public class DimensionAtmosphere {
 
     private static void buildDefaultAtmosphere() {
         HashMap<Chemical, Integer> composition = new HashMap<>();
-        Chemical oxygen = getChemical("balance:oxygen");
-        Chemical nitrogen = getChemical("balance:nitrogen");
-        Chemical carbonDioxide = getChemical("balance:carbon_dioxide");
 
-        if (oxygen != null) composition.put(oxygen, (int) (TOTAL_MILLIMOLES * 0.21));
-        if (nitrogen != null) composition.put(nitrogen, (int) (TOTAL_MILLIMOLES * 0.78));
-        if (carbonDioxide != null) composition.put(carbonDioxide, (int) (TOTAL_MILLIMOLES * 0.0004));
-        // 剩余为氩气等忽略，简化处理
+        composition.put(O2_g, (int) (TOTAL_MILLIMOLES * 0.21));
+        composition.put(N2_g, (int) (TOTAL_MILLIMOLES * 0.78));
+        composition.put(CO2_g, (int) (TOTAL_MILLIMOLES * 0.0004));
 
         defaultAtmosphere = new Atmosphere(298, composition);
         Equilibrium.LOGGER.info("Default atmosphere built: {}K, {} components", 298, composition.size());

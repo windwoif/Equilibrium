@@ -1,8 +1,9 @@
 package com.windwoif.equilibrium;
 
 import com.windwoif.equilibrium.content.chemicalStack.ChemicalStackItem;
-import com.windwoif.equilibrium.content.recipe.chemical.Ions;
-import com.windwoif.equilibrium.content.recipe.chemical.Oxides;
+import com.windwoif.equilibrium.content.recipe.chemical.chemicals.Elements;
+import com.windwoif.equilibrium.content.recipe.chemical.chemicals.Oxides;
+import com.windwoif.equilibrium.content.recipe.chemical.chemicals.Salts;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
@@ -31,6 +32,7 @@ public class AllCreativeModeTabs {
                         output.accept(AllItems.HAMMER.get());
                         output.accept(AllBlocks.VALVE_BLOCK.asStack());
                         output.accept(AllBlocks.PUMP.asStack());
+                        output.accept(AllBlocks.EXTRACTOR.asStack());
                         addChemicalStacks(output);
                     })
                     .build());
@@ -41,7 +43,11 @@ public class AllCreativeModeTabs {
     private static void addChemicalStacks(CreativeModeTab.Output output) {
         output.accept(ChemicalStackItem.create(Oxides.H2O_s, 10000000));
         output.accept(ChemicalStackItem.create(Oxides.H2O_l, 10000000));
-        output.accept(ChemicalStackItem.create(Map.of(Ions.Cl__aq, 100000L, Ions.Na$_aq, 100000L)));
+        output.accept(ChemicalStackItem.create(Map.of(Salts.NaCl_s, 100000L)));
+        output.accept(ChemicalStackItem.create(Map.of(Oxides.Fe2O3_s, 100000L)));
+        output.accept(ChemicalStackItem.create(Map.of(Elements.H2_g, 1000000L)));
+        output.accept(ChemicalStackItem.create(Map.of(Elements.O2_g, 1000000L)));
+        output.accept(ChemicalStackItem.create(Map.of(Elements.C_s, 100000L)));
     }
 
     public static void register(IEventBus modEventBus) {

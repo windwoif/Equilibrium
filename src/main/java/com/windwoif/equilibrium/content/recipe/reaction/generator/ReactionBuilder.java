@@ -66,17 +66,22 @@ public abstract class ReactionBuilder {
                 .distinct()
                 .collect(Collectors.groupingBy(Feature::type));
         return groups.keySet().stream()
-                .map(type ->
-                        reactionBuilders.getOrDefault(type, List.of()))
+                .map(type -> reactionBuilders.getOrDefault(type, List.of()))
                 .flatMap(List<ReactionBuilderFactory>::stream)
-                .filter(builder ->
-                        groups.containsKey(builder.secondType))
-                .flatMap(
-                        b -> b.unordered() ? combine(groups.get(b.firstType), b.builder)
-                                : combine(groups.get(b.firstType), groups.get(b.secondType), b.builder)
-                )
-                .map(ReactionBuilder::build)
-                .flatMap(List<Reaction>::stream); //YOUR TAKING TOO LONG
+                .filter(factory -> groups.containsKey(factory.secondType))
+                .flatMap(factory -> pairs(groups, factory).flatMap(pair -> reactions(pair, factory)));
+    }
+
+    private static Stream<UnorderedPair<Feature>> pairs(Map<String, List<Feature>> groups,
+                                                        ReactionBuilderFactory factory) {
+        return factory.unordered() ? combine(groups.get(factory.firstType), UnorderedPair::new)
+                : combine(groups.get(factory.firstType), groups.get(factory.secondType), UnorderedPair::new);
+    }
+
+    private static Stream<Reaction> reactions(UnorderedPair<Feature> pair, ReactionBuilderFactory factory) {
+        List<Reaction> cached = cache.getIfPresent(pair);
+        if (cached != null) return cached.stream();
+        return factory.builder().apply(pair.first(), pair.second()).build().stream();
     }
 
     public static <T, R> Stream<R> combine(

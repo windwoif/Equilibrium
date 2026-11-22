@@ -1,11 +1,11 @@
 package com.windwoif.equilibrium;
 
-import com.simibubi.create.AllCreativeModeTabs;
 import com.simibubi.create.foundation.data.BlockStateGen;
 import com.simibubi.create.foundation.data.ModelGen;
 import com.simibubi.create.foundation.data.TagGen;
 import com.tterrag.registrate.providers.RegistrateRecipeProvider;
 import com.tterrag.registrate.util.entry.BlockEntry;
+import com.windwoif.equilibrium.content.extractor.ExtractorBlock;
 import com.windwoif.equilibrium.content.pump.PumpBlock;
 import com.windwoif.equilibrium.content.valve.ValveBlock;
 import net.minecraft.MethodsReturnNonnullByDefault;
@@ -75,7 +75,7 @@ public class AllBlocks {
             .transform(TagGen.pickaxeOnly())
             .tag(BlockTags.MINEABLE_WITH_PICKAXE)
             .item()
-            .tab(AllCreativeModeTabs.BASE_CREATIVE_TAB.getKey())
+            .tab(CreativeModeTabs.FUNCTIONAL_BLOCKS)
             .transform(ModelGen.customItemModel())
             .recipe((ctx, provider) -> ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, ctx.get())
                     .requires(VALVE_BLOCK)
@@ -84,6 +84,22 @@ public class AllBlocks {
                     .save(provider, Equilibrium.modLoc("pump")))
             .register();
 
+
+    public static final BlockEntry<ExtractorBlock> EXTRACTOR = Equilibrium.REGISTRATE
+            .block("extracting_chute", ExtractorBlock::new)
+            .initialProperties(() -> Blocks.DEEPSLATE)
+            .properties(BlockBehaviour.Properties::noOcclusion)
+            .blockstate((ctx, prov) -> prov.getVariantBuilder(ctx.getEntry())
+                    .forAllStates(state -> ConfiguredModel.builder()
+                            .modelFile(prov.models().getExistingFile(Equilibrium.modLoc("block/extracting_chute/block")))
+                            .build()))
+            .transform(TagGen.pickaxeOnly())
+            .tag(BlockTags.MINEABLE_WITH_PICKAXE)
+            .item()
+            .tab(CreativeModeTabs.FUNCTIONAL_BLOCKS)
+            .model((ctx, prov) -> prov.withExistingParent(ctx.getName(), Equilibrium.modLoc("block/extracting_chute/item")))
+            .transform(ModelGen.customItemModel())
+            .register();
 
     public static void init() {}
 }

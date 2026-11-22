@@ -30,6 +30,10 @@ public class IonicCompound extends Structure<IonicCompound> {
         this(buildComposition(cation, anion), enthalpy, entropy, molarHeatCapacity, molarVolume);
     }
 
+    public IonicCompound(Ion cation, Ion anion) {
+        this(buildComposition(cation, anion));
+    }
+
     public IonicCompound(Map<Ion, Integer> composition) {
         this(composition, null, null, null, null);
     }

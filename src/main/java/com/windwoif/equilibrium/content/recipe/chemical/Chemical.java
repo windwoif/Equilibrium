@@ -15,12 +15,12 @@ public record Chemical(Structure<?> structure, State state, int ARGB,
                        int enthalpy, float entropy, float molarHeatCapacity, float molarVolume) {
     public enum State {
         SOLID(0xFFCCCCCC, "(s)"),
-        LIQUID_POLAR(0x88FFFFFF, "(l)"),
-        LIQUID_NONPOLAR(0x88FFFFFF, "(l)"),
+        LIQUID_POLAR(0x70FFFFFF, "(l)"),
+        LIQUID_NONPOLAR(0x70FFFFFF, "(l)"),
         GAS(lucent, "(g)"),
         AQUEOUS(lucent, "(aq)"),
         ORGANIC(lucent, "(org)"),
-        MOLTEN_SALT(0xFFFFE100, "(l)"),
+        MOLTEN_SALT(0x50ffee9e, "(l)"),
         MOLTEN_METAL(0xFFFFB900, "(l)");
 
         public final int autoColour;

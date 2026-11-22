@@ -76,7 +76,11 @@ public class Container {
 
     protected void updateTemp() {
         float heatCapacity = calculateHeatCapacity();
-        temperature = Math.max(1, heat / heatCapacity);
+        temperature = heat / heatCapacity;
+        if (temperature < 1.0) {
+            heat = heatCapacity;
+            temperature = heat / heatCapacity;
+        }
     }
 
     public float calculateHeatCapacity() {
@@ -268,21 +272,21 @@ public class Container {
         return portion != 0;
     }
 
-    public double remove(Chemical.State state, double volume) {
+    public Map<Chemical, Long> remove(Chemical.State state, double volume) {
         Phase phase = getPhase(state);
         double currentVolume = phase.getVolume();
-        double actualVolume = Math.min(volume, currentVolume);
-        double ratio = actualVolume / currentVolume;
-        Map<Chemical, Long> contents = phase.getContents();
+        if (currentVolume <= 0 || volume <= 0) return Map.of();
 
-        List<Map.Entry<Chemical, Long>> toRemove = contents.entrySet().stream()
-                .map(entry -> Map.entry(entry.getKey(), (long)(entry.getValue() * ratio)))
-                .filter(entry -> entry.getValue() > 0)
-                .toList();
-        toRemove.forEach(entry -> changeChemical(entry.getKey(), -entry.getValue(), temperature));
+        double ratio = Math.min(volume, currentVolume) / currentVolume;
+        Map<Chemical, Long> removed = new HashMap<>();
+        phase.getContents().forEach((chemical, amount) -> {
+            long portion = (long) (amount * ratio);
+            if (portion > 0) removed.put(chemical, portion);
+        });
 
+        removed.forEach((chemical, amount) -> changeChemical(chemical, -amount, temperature));
         phase.updateVolume();
-        return actualVolume;
+        return removed;
     }
 
     public void LoadChemicals(ListTag chemicalsList) {

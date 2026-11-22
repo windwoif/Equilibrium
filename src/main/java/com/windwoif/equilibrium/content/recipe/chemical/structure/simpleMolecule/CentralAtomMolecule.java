@@ -8,8 +8,6 @@ import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import static com.windwoif.equilibrium.content.recipe.chemical.structure.atom.Atoms.C;
-
 
 public class CentralAtomMolecule extends Structure<CentralAtomMolecule> {
     public static final String TYPE = "central";
@@ -23,14 +21,11 @@ public class CentralAtomMolecule extends Structure<CentralAtomMolecule> {
 
     /**
      * VSEPR species
-     * @param centralAtom can't be C
-     * @param surroundingGroups contains null for lone pairs
      */
     public CentralAtomMolecule(Atom centralAtom, List<Group> surroundingGroups, String name,
                                int enthalpy, float entropy, float molarHeatCapacity, float molarVolume) {
         super(calcMass(centralAtom, surroundingGroups),
                 name, enthalpy, entropy, molarHeatCapacity, molarVolume);
-        if (centralAtom == C) throw new IllegalArgumentException("Central Atom can't be CARBON");
         this.centralAtom = centralAtom;
         this.surroundingGroups = sortGroups(surroundingGroups);
     }

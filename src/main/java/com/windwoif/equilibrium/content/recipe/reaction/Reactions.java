@@ -2,11 +2,13 @@ package com.windwoif.equilibrium.content.recipe.reaction;
 
 import java.util.Map;
 
-import static com.windwoif.equilibrium.content.recipe.chemical.Oxides.*;
+import static com.windwoif.equilibrium.content.recipe.chemical.chemicals.Oxides.*;
 import static com.windwoif.equilibrium.content.recipe.reaction.Reaction.State.SURFACE;
 
 public class Reactions {
-    public static void init() {}
+    public static void init() {
+        RedoxReactions.init();
+    }
 
     static {
         new Reaction(

@@ -153,11 +153,7 @@ public class ReactorEntity extends Entity implements IEntityAdditionalSpawnData,
         }
 
         if (stack.is(ItemTags.SHOVELS) && player.isShiftKeyDown()) {
-            Phase solid = reactor.getPhase(Chemical.State.SOLID);
-            Map<Chemical, Long> removed = new HashMap<>(solid.getContents());
-            reactor.remove(Chemical.State.SOLID, 1000);
-            solid.getContents().forEach((chemical, amount) -> removed.merge(chemical, -amount, Long::sum));
-            removed.entrySet().removeIf(entry -> entry.getValue() <= 0);
+            Map<Chemical, Long> removed = reactor.remove(Chemical.State.SOLID, 1000);
             if (!removed.isEmpty()) {
                 player.getInventory().placeItemBackInInventory(ChemicalStackItem.create(removed));
             }
@@ -251,16 +247,18 @@ public class ReactorEntity extends Entity implements IEntityAdditionalSpawnData,
     }
 
     /**
-     * Drops the whole solid phase as one chemical stack, discarding the other phases.
+     * Drops the whole solid phase as chemical stacks, discarding the other phases.
      */
     public void dropSolidContents() {
         if (!(level() instanceof ServerLevel serverLevel) || reactor == null) return;
         Map<Chemical, Long> solids = reactor.getPhase(Chemical.State.SOLID).getContents();
         if (solids.isEmpty()) return;
 
-        ItemEntity drop = new ItemEntity(serverLevel, getX(), getY() + 0.5, getZ(), ChemicalStackItem.create(solids));
-        drop.setDefaultPickUpDelay();
-        serverLevel.addFreshEntity(drop);
+        for (ItemStack stack : ChemicalStackItem.createSplit(solids)) {
+            ItemEntity drop = new ItemEntity(serverLevel, getX(), getY() + 0.5, getZ(), stack);
+            drop.setDefaultPickUpDelay();
+            serverLevel.addFreshEntity(drop);
+        }
     }
 
     private int getHeight() {
